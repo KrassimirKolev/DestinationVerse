@@ -31,7 +31,7 @@
             <div class="mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <label asp-for="RegionId" class="form-label fw-bold mb-0">Изберете регион</label>
-                    <a asp-controller="Destination" asp-action="CreateRegion" class="text-decoration-none small text-success">➕ Нов регион</a>
+                    <a asp-controller="Region" asp-action="Create" class="text-decoration-none small text-success">+ Нов регион</a>
                 </div>
 
                 <select asp-for="RegionId" class="form-select" asp-items="@(new SelectList(Model.Regions, "Id", "Name"))">
@@ -45,12 +45,12 @@
                 <button type="submit" class="btn btn-primary px-4">Запиши дестинацията</button>
             </div>
         </form>
-        <!-- 🔐 РОЛЕВА ИНТЕГРАЦИЯ: Цялата таблица за администриране е невидима за обикновени потребители -->
+
         @if (User.IsInRole("Administrator"))
         {
             <div class="row justify-content-center mt-4">
-                <div class="col-md-8 p-3 bg-light rounded border shadow-sm">
-                    <h5 class="text-secondary fw-bold mb-3">🛠️ Административен панел: Управление на регионите</h5>
+                <div class="col-md-10 p-3 bg-light rounded border shadow-sm">
+                    <h5 class="text-secondary fw-bold mb-3">Административен панел: Управление на регионите</h5>
                     <table class="table table-sm table-hover align-middle bg-white rounded">
                         <thead>
                             <tr>
@@ -62,11 +62,11 @@
                             @foreach (var region in Model.Regions)
                             {
                                 <tr>
-                                    <td class="fw-bold text-dark">📍 @region.Name</td>
+                                    <td class="fw-bold text-dark">@region.Name</td>
                                     <td class="text-end">
                                         <div class="d-flex gap-1 justify-content-end">
-                                            <a asp-controller="Destination" asp-action="EditRegion" asp-route-id="@region.Id" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.8rem;">Промени</a>
-                                            <form asp-controller="Destination" asp-action="DeleteRegion" asp-route-id="@region.Id" method="post" onsubmit="return confirm('Сигурни ли сте, че искате да премахнете този регион?');" class="d-inline">
+                                            <a asp-controller="Region" asp-action="Edit" asp-route-id="@region.Id" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.8rem;">Промени</a>
+                                            <form asp-controller="Region" asp-action="Delete" asp-route-id="@region.Id" method="post" onsubmit="return confirm('Сигурни ли сте, че искате да премахнете този регион?');" class="d-inline">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.8rem;">Изтрий</button>
                                             </form>
                                         </div>

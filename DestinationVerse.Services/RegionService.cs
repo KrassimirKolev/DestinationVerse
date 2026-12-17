@@ -19,24 +19,21 @@ namespace DestinationVerse.Services
             return await dbContext.Regions.AsNoTracking().ToListAsync();
         }
 
-        // Цялата бизнес логика живее тук, далеч от контролера!
         public async Task<bool> CreateRegionAsync(string name)
         {
             if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 3 || name.Trim().Length > 20)
             {
-                return false; // Бизнес правилото не е спазено
+                return false;
             }
 
             var cleanedName = name.Trim();
-
-            // Бонус защита: Проверяваме дали такъв регион вече не съществува
             var exists = await dbContext.Regions.AnyAsync(r => r.Name == cleanedName);
             if (exists)
             {
                 return false;
             }
 
-            var region = new Region()
+            var region = new Region
             {
                 Name = cleanedName
             };
@@ -51,7 +48,6 @@ namespace DestinationVerse.Services
             return await dbContext.Regions.FindAsync(id);
         }
 
-        // 🔐 Обновяване: Само администраторът ще има достъп до тук през контролера
         public async Task<bool> UpdateRegionAsync(int id, string name)
         {
             if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 3 || name.Trim().Length > 20)
@@ -70,29 +66,25 @@ namespace DestinationVerse.Services
             return true;
         }
 
-        // 🛡️ Сигурно изтриване: Спира операцията, ако има активни връзки (дестинации)
-        public async Task DeleteRegionAsync(int id)
+        public async Task<bool> DeleteRegionAsync(int id)
         {
             var region = await dbContext.Regions.FindAsync(id);
             if (region == null)
             {
-                return;
+                return false;
             }
 
-            // Проверяваме дали към този регион има активни (неизтрити) дестинации
             var hasActiveDestinations = await dbContext.Destinations
-                .AnyAsync(d => d.RegionId == id && d.IsDeleted == false);
+                .AnyAsync(d => d.RegionId == id && !d.IsDeleted);
 
-            // Ако има обвързани обекти, бизнес правилото забранява изтриването!
             if (hasActiveDestinations)
             {
-                return;
+                return false;
             }
 
             dbContext.Regions.Remove(region);
             await dbContext.SaveChangesAsync();
+            return true;
         }
-
-
     }
 }
