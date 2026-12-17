@@ -17,21 +17,24 @@ namespace DestinationVerse.Data
         public DbSet<Destination> Destinations { get; set; } = null!;
         public DbSet<UserDestination> UsersDestinations { get; set; } = null!;
         public DbSet<Comment> Comments { get; set; } = null!;
+        public DbSet<Category> Categories { get; set; } = null!;
+        public DbSet<DestinationPhoto> DestinationPhotos { get; set; } = null!;
+        public DbSet<DestinationVisit> DestinationVisits { get; set; } = null!;
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
             builder.Entity<UserDestination>()
                 .HasKey(ud => new { ud.UserId, ud.DestinationId });
 
-            
             builder.Entity<UserDestination>()
                 .HasOne(ud => ud.Destination)
                 .WithMany(d => d.UsersDestinations)
                 .HasForeignKey(ud => ud.DestinationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-           
             builder.Entity<Region>().HasData(
                 new Region { Id = 1, Name = "Рила" },
                 new Region { Id = 2, Name = "Пирин" },
@@ -39,7 +42,35 @@ namespace DestinationVerse.Data
                 new Region { Id = 4, Name = "Стара Планина" }
             );
 
-           
+            builder.Entity<Destination>()
+                .HasOne(d => d.Category)
+                .WithMany(c => c.Destinations)
+                .HasForeignKey(d => d.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Category>().HasData(
+                new Category { Id = 1, Name = "Планини и върхове" },
+                new Category { Id = 2, Name = "Езера и водопади" },
+                new Category { Id = 3, Name = "Пещери и скални феномени" },
+                new Category { Id = 4, Name = "Исторически обекти" }
+            );
+
+            builder.Entity<DestinationPhoto>()
+                   .HasOne(p => p.Destination)
+                   .WithMany(d => d.Photos)
+                   .HasForeignKey(p => p.DestinationId)
+                   .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<DestinationVisit>()
+                   .HasKey(dv => new { dv.UserId, dv.DestinationId });
+
+            builder.Entity<DestinationVisit>()
+                .HasOne(dv => dv.Destination)
+                .WithMany(d => d.Visits)
+                .HasForeignKey(dv => dv.DestinationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
             string adminUserId = "admin-user-static-id-001";
             string adminRoleId = "admin-role-static-id-001";
             string userRoleId = "user-role-static-id-002";
@@ -59,23 +90,13 @@ namespace DestinationVerse.Data
 
             builder.Entity(typeof(IdentityUser)).HasData(adminUser);
 
-
-
-            var hasherInstance = new PasswordHasher<object>();
-            adminUser.PasswordHash = hasherInstance.HashPassword(null!, "123");
-
-            builder.Entity(typeof(IdentityUser)).HasData(adminUser);
-
-           
             var adminRole = new IdentityRole { Id = adminRoleId, Name = "Administrator", NormalizedName = "ADMINISTRATOR" };
             var userRole = new IdentityRole { Id = userRoleId, Name = "User", NormalizedName = "USER" };
             builder.Entity(typeof(IdentityRole)).HasData(adminRole, userRole);
 
-            
             var adminUserRole = new IdentityUserRole<string> { UserId = adminUserId, RoleId = adminRoleId };
             builder.Entity(typeof(IdentityUserRole<string>)).HasData(adminUserRole);
 
-           
             builder.Entity<Destination>().HasData(
                 new Destination
                 {
@@ -84,6 +105,7 @@ namespace DestinationVerse.Data
                     Description = "Група езера с ледников произход, разположени в Северозападна Рила. Най-посещаваната езерна група в България, включваща Сълзата, Окото, Бъбрека, Близнака, Трилистника, Рибното и Долното езеро.",
                     CoverImageUrl = "https://unsplash.com",
                     RegionId = 1,
+                    CategoryId = 2,
                     PublisherId = adminUserId,
                     PublishedOn = new DateTime(2026, 10, 26),
                     IsDeleted = false
@@ -95,6 +117,7 @@ namespace DestinationVerse.Data
                     Description = "Най-високият връх на Пирин планина със своите 2914 метра. Разположен е в северния дял на планината и предлага спиращи дъха панорамни гледки към мраморните била и дълбоките циркуси наоколо.",
                     CoverImageUrl = "https://unsplash.com",
                     RegionId = 2,
+                    CategoryId = 1,
                     PublisherId = adminUserId,
                     PublishedOn = new DateTime(2026, 10, 26),
                     IsDeleted = false
@@ -106,13 +129,13 @@ namespace DestinationVerse.Data
                     Description = "Мистична пещера в Родопите, разположена в Триградското ждрело. Известна е с огромната си зала и подземния водопад, който според легендите е пътят, по който Орфей слиза в Подземното царство.",
                     CoverImageUrl = "https://unsplash.com",
                     RegionId = 3,
+                    CategoryId = 3,
                     PublisherId = adminUserId,
                     PublishedOn = new DateTime(2026, 10, 26),
                     IsDeleted = false
                 }
             );
 
-            
             builder.Entity<Comment>()
                 .HasOne(c => c.Destination)
                 .WithMany()

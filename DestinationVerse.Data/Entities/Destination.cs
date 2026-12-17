@@ -17,13 +17,13 @@ namespace DestinationVerse.Data.Entities
         [StringLength(250, MinimumLength = 10)]
         public string Description { get; set; } = null!;
 
-        public string? CoverImageUrl { get; set; } // Опционално (Nullable) поле по задание
+        public string? CoverImageUrl { get; set; } 
 
         [Required]
         public string PublisherId { get; set; } = null!;
 
         [ForeignKey(nameof(PublisherId))]
-        public IdentityUser Publisher { get; set; } = null!; // Връзка към системния потребител на Identity
+        public IdentityUser Publisher { get; set; } = null!; 
 
         [Required]
         public DateTime PublishedOn { get; set; }
@@ -32,10 +32,23 @@ namespace DestinationVerse.Data.Entities
         public int RegionId { get; set; }
 
         [ForeignKey(nameof(RegionId))]
-        public Region Region { get; set; } = null!; // Връзка към региона
+        public Region Region { get; set; } = null!; 
 
-        public bool IsDeleted { get; set; } = false; // Задължителната Soft Delete поддръжка
+        [Required]
+        public int CategoryId { get; set; } = 1;
+
+        [ForeignKey(nameof(CategoryId))]
+        public Category Category { get; set; } = null!;
+
+
+        public bool IsDeleted { get; set; } = false; 
 
         public ICollection<UserDestination> UsersDestinations { get; set; } = new HashSet<UserDestination>();
+
+        public ICollection<DestinationPhoto> Photos { get; set; } = new HashSet<DestinationPhoto>();
+
+        public ICollection<DestinationVisit> Visits { get; set; } = new HashSet<DestinationVisit>();
+
+
     }
 }

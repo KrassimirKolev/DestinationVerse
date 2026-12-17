@@ -22,6 +22,46 @@ namespace DestinationVerse.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DestinationVerse.Data.Entities.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Планини и върхове"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Езера и водопади"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Пещери и скални феномени"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Исторически обекти"
+                        });
+                });
+
             modelBuilder.Entity("DestinationVerse.Data.Entities.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -65,6 +105,9 @@ namespace DestinationVerse.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
                     b.Property<string>("CoverImageUrl")
                         .HasColumnType("nvarchar(max)");
 
@@ -93,6 +136,8 @@ namespace DestinationVerse.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.HasIndex("PublisherId");
 
                     b.HasIndex("RegionId");
@@ -103,6 +148,7 @@ namespace DestinationVerse.Data.Migrations
                         new
                         {
                             Id = 1,
+                            CategoryId = 2,
                             CoverImageUrl = "https://unsplash.com",
                             Description = "Група езера с ледников произход, разположени в Северозападна Рила. Най-посещаваната езерна група в България, включваща Сълзата, Окото, Бъбрека, Близнака, Трилистника, Рибното и Долното езеро.",
                             IsDeleted = false,
@@ -114,6 +160,7 @@ namespace DestinationVerse.Data.Migrations
                         new
                         {
                             Id = 2,
+                            CategoryId = 1,
                             CoverImageUrl = "https://unsplash.com",
                             Description = "Най-високият връх на Пирин планина със своите 2914 метра. Разположен е в северния дял на планината и предлага спиращи дъха панорамни гледки към мраморните била и дълбоките циркуси наоколо.",
                             IsDeleted = false,
@@ -125,6 +172,7 @@ namespace DestinationVerse.Data.Migrations
                         new
                         {
                             Id = 3,
+                            CategoryId = 3,
                             CoverImageUrl = "https://unsplash.com",
                             Description = "Мистична пещера в Родопите, разположена в Триградското ждрело. Известна е с огромната си зала и подземния водопад, който според легендите е пътят, по който Орфей слиза в Подземното царство.",
                             IsDeleted = false,
@@ -133,6 +181,58 @@ namespace DestinationVerse.Data.Migrations
                             RegionId = 3,
                             Title = "Дяволското гърло"
                         });
+                });
+
+            modelBuilder.Entity("DestinationVerse.Data.Entities.DestinationPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Caption")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("DestinationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<DateTime>("UploadedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinationId");
+
+                    b.ToTable("DestinationPhotos");
+                });
+
+            modelBuilder.Entity("DestinationVerse.Data.Entities.DestinationVisit", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("DestinationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("VisitedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "DestinationId");
+
+                    b.HasIndex("DestinationId");
+
+                    b.ToTable("DestinationVisits");
                 });
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.Region", b =>
@@ -452,6 +552,12 @@ namespace DestinationVerse.Data.Migrations
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.Destination", b =>
                 {
+                    b.HasOne("DestinationVerse.Data.Entities.Category", "Category")
+                        .WithMany("Destinations")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Publisher")
                         .WithMany()
                         .HasForeignKey("PublisherId")
@@ -464,9 +570,41 @@ namespace DestinationVerse.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Category");
+
                     b.Navigation("Publisher");
 
                     b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("DestinationVerse.Data.Entities.DestinationPhoto", b =>
+                {
+                    b.HasOne("DestinationVerse.Data.Entities.Destination", "Destination")
+                        .WithMany("Photos")
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Destination");
+                });
+
+            modelBuilder.Entity("DestinationVerse.Data.Entities.DestinationVisit", b =>
+                {
+                    b.HasOne("DestinationVerse.Data.Entities.Destination", "Destination")
+                        .WithMany("Visits")
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Destination");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.UserDestination", b =>
@@ -539,9 +677,18 @@ namespace DestinationVerse.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DestinationVerse.Data.Entities.Category", b =>
+                {
+                    b.Navigation("Destinations");
+                });
+
             modelBuilder.Entity("DestinationVerse.Data.Entities.Destination", b =>
                 {
+                    b.Navigation("Photos");
+
                     b.Navigation("UsersDestinations");
+
+                    b.Navigation("Visits");
                 });
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.Region", b =>
