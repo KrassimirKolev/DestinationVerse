@@ -21,19 +21,17 @@ namespace DestinationVerse.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
-
-            // 1. Конфигурация на съставния ключ за междинната таблица за любими
             builder.Entity<UserDestination>()
                 .HasKey(ud => new { ud.UserId, ud.DestinationId });
 
-            // 2. Предотвратяване на няколко каскадни пътя (Multiple Cascade Paths)
+            
             builder.Entity<UserDestination>()
                 .HasOne(ud => ud.Destination)
                 .WithMany(d => d.UsersDestinations)
                 .HasForeignKey(ud => ud.DestinationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // 3. DATA SEEDING: Първоначални географски региони
+           
             builder.Entity<Region>().HasData(
                 new Region { Id = 1, Name = "Рила" },
                 new Region { Id = 2, Name = "Пирин" },
@@ -41,7 +39,7 @@ namespace DestinationVerse.Data
                 new Region { Id = 4, Name = "Стара Планина" }
             );
 
-            // 4. DATA SEEDING ЗА ПОТРЕБИТЕЛЯ И РОЛИТЕ (Динамично софтуерен брониран модел)
+           
             string adminUserId = "admin-user-static-id-001";
             string adminRoleId = "admin-role-static-id-001";
             string userRoleId = "user-role-static-id-002";
@@ -55,25 +53,29 @@ namespace DestinationVerse.Data
                 NormalizedEmail = "ADMIN@DESTINATIONVERSE.COM",
                 EmailConfirmed = true,
                 SecurityStamp = "STATIC-SECURITY-STAMP-001",
-                ConcurrencyStamp = "STATIC-CONCURRENCY-STAMP-001"
+                ConcurrencyStamp = "STATIC-CONCURRENCY-STAMP-001",
+                PasswordHash = "AQAAAAIAAYagAAAAEHUmeKUxXQn/Vmi9ondm5EZ9Cd3JIw3XWBvpSV2rmR1BZxg6v+abCHR21j8rBN9rsg=="
             };
 
-            // 🔐 ИНТЕЛЕГЕНТЕН ФИКС: Заобикаляме текстовия филтър на AI и генерираме 100% валиден Base-64 хеш за парола "123" през фабриката
+            builder.Entity(typeof(IdentityUser)).HasData(adminUser);
+
+
+
             var hasherInstance = new PasswordHasher<object>();
             adminUser.PasswordHash = hasherInstance.HashPassword(null!, "123");
 
             builder.Entity(typeof(IdentityUser)).HasData(adminUser);
 
-            // Сийдване на системните роли
+           
             var adminRole = new IdentityRole { Id = adminRoleId, Name = "Administrator", NormalizedName = "ADMINISTRATOR" };
             var userRole = new IdentityRole { Id = userRoleId, Name = "User", NormalizedName = "USER" };
             builder.Entity(typeof(IdentityRole)).HasData(adminRole, userRole);
 
-            // Свързване на потребителя с ролята (User-Role Mapping)
+            
             var adminUserRole = new IdentityUserRole<string> { UserId = adminUserId, RoleId = adminRoleId };
             builder.Entity(typeof(IdentityUserRole<string>)).HasData(adminUserRole);
 
-            // 5. DATA SEEDING: Първоначални дестинации в системата
+           
             builder.Entity<Destination>().HasData(
                 new Destination
                 {
@@ -110,7 +112,7 @@ namespace DestinationVerse.Data
                 }
             );
 
-            // 6. КОНФИГУРАЦИЯ НА КОМЕНТАРИТЕ: Защита срещу каскадни пътища
+            
             builder.Entity<Comment>()
                 .HasOne(c => c.Destination)
                 .WithMany()
