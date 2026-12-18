@@ -91,4 +91,17 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        const fields = ['Title', 'Description', 'CoverImageUrl', 'CategoryId'];
+        fields.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (sessionStorage.getItem('draft_' + id)) el.value = sessionStorage.getItem('draft_' + id);
+            el.addEventListener('input', () => sessionStorage.setItem('draft_' + id, el.value));
+        });
+        document.querySelector('form[action*="Create"]').addEventListener('submit', () => {
+            fields.forEach(id => sessionStorage.removeItem('draft_' + id));
+        });
+    </script>
 }
+
