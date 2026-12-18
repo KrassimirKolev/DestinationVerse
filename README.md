@@ -84,3 +84,5 @@
 * `Docs/03_Technical_Functional_Specification.md` – Техническа функционална спецификация (TFS)
 * `Docs/04_RDARR_Architecture_Risk_Review.md` – Оценка на архитектурните решения и рисковете (RDARR)
 
+* [GitHub Scrum Project Board (Sprint 1 – Sprint 5)](https://github.com) – проследяване на задачите по спринтове (всички Acceptance Criteria са детайлизирани във функционалната спецификация и QA протокола).
+
