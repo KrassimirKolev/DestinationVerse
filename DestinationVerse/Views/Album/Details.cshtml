@@ -1,0 +1,85 @@
+﻿@using DestinationVerse.Data.Entities
+@using System.Security.Claims
+@model Album
+
+@{
+    ViewData["Title"] = $"Албум: {Model.Title}";
+    string currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+    bool isAdmin = User.IsInRole("Administrator");
+    bool canManage = Model.Destination.PublisherId == currentUserId || isAdmin;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 shadow-sm p-4 bg-white rounded border">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Destination" asp-action="Index">Дестинации</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Destination" asp-action="Details" asp-route-id="@Model.DestinationId">@Model.Destination.Title</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+            <div>
+                <h2 class="text-primary fw-bold mb-1">@Model.Title</h2>
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <p class="text-muted mb-1">@Model.Description</p>
+                }
+                <small class="text-muted">Създаден на: @Model.CreatedOn.ToString("dd.MM.yyyy") | Общо снимки: @Model.Photos.Count</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-controller="Destination" asp-action="Details" asp-route-id="@Model.DestinationId" class="btn btn-outline-secondary btn-sm">Назад към дестинацията</a>
+                @if (canManage)
+                {
+                    <form asp-controller="Album" asp-action="Delete" method="post" onsubmit="return confirm('Сигурни ли сте, че искате да изтриете целия албум и всички снимки в него?');">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="destinationId" value="@Model.DestinationId" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Изтрий албума</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (canManage)
+        {
+            <form asp-controller="Album" asp-action="AddPhotos" method="post" class="p-3 mb-4 bg-light rounded border shadow-sm">
+                <input type="hidden" name="albumId" value="@Model.Id" />
+                <label class="form-label fw-bold text-success">Добавете една или много снимки към албума (всеки URL адрес на нов ред):</label>
+                <textarea name="urlsText" class="form-control mb-2" rows="4" placeholder="https://example.com" required></textarea>
+                <button type="submit" class="btn btn-success btn-sm fw-bold">+ Качи снимките в албума</button>
+            </form>
+        }
+
+        @if (!Model.Photos.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <p class="fs-5">В този албум все още няма добавени снимки.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                @foreach (var photo in Model.Photos.OrderByDescending(p => p.UploadedOn))
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0">
+                            <img src="@photo.ImageUrl" class="card-img-top" alt="@Model.Title" style="height: 220px; object-fit: cover;">
+                            <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                                <small class="text-muted">@photo.UploadedOn.ToString("dd.MM.yyyy HH:mm")</small>
+                                @if (canManage)
+                                {
+                                    <form asp-controller="Photo" asp-action="Delete" method="post" onsubmit="return confirm('Изтриване на снимката?');" class="m-0">
+                                        <input type="hidden" name="id" value="@photo.Id" />
+                                        <input type="hidden" name="destinationId" value="@Model.DestinationId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">X</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

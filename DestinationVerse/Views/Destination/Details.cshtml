@@ -10,6 +10,7 @@
 
     var comments = ViewBag.Comments as IEnumerable<Comment> ?? new List<Comment>();
     double avgRating = ViewBag.AverageRating is double ? (double)ViewBag.AverageRating : 0.0;
+    var standalonePhotos = Model.Photos.Where(p => p.AlbumId == null).OrderByDescending(p => p.UploadedOn).ToList();
 }
 
 <div class="row justify-content-center">
@@ -82,14 +83,59 @@
         </div>
 
         <div class="mt-4 border-top pt-4">
-            <h4 class="text-primary fw-bold mb-3">Фотогалерия (@Model.Photos.Count)</h4>
+            <h4 class="text-primary fw-bold mb-3">Фотоалбуми (@Model.Albums.Count)</h4>
+
+            @if (canManagePhotos)
+            {
+                <form asp-controller="Album" asp-action="Create" method="post" class="row g-2 mb-3 p-3 bg-light rounded border">
+                    <input type="hidden" name="destinationId" value="@Model.Id" />
+                    <div class="col-md-4">
+                        <input type="text" name="title" class="form-control form-control-sm" minlength="3" maxlength="60" placeholder="Заглавие на нов албум..." required />
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" name="description" class="form-control form-control-sm" maxlength="200" placeholder="Кратко описание на албума (по избор)..." />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-success w-100 fw-bold">+ Нов албум</button>
+                    </div>
+                </form>
+            }
+
+            @if (!Model.Albums.Any())
+            {
+                <p class="text-muted small mb-4">Все още няма създадени фотоалбуми за тази дестинация.</p>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+                    @foreach (var album in Model.Albums.OrderByDescending(a => a.CreatedOn))
+                    {
+                        var coverPhoto = album.Photos.OrderByDescending(p => p.UploadedOn).FirstOrDefault()?.ImageUrl ?? Model.CoverImageUrl;
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-primary">
+                                @if (!string.IsNullOrEmpty(coverPhoto))
+                                {
+                                    <img src="@coverPhoto" class="card-img-top" alt="@album.Title" style="height: 160px; object-fit: cover;">
+                                }
+                                <div class="card-body py-2 px-3">
+                                    <h6 class="fw-bold text-primary mb-1">@album.Title</h6>
+                                    <small class="text-muted d-block mb-2">@album.Photos.Count снимки</small>
+                                    <a asp-controller="Album" asp-action="Details" asp-route-id="@album.Id" class="btn btn-sm btn-outline-primary w-100">Отвори албума</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <h5 class="text-secondary fw-bold mb-3 border-top pt-3">Самостоятелни снимки (@standalonePhotos.Count)</h5>
 
             @if (canManagePhotos)
             {
                 <form asp-controller="Photo" asp-action="Add" method="post" class="row g-2 mb-3 p-3 bg-light rounded border">
                     <input type="hidden" name="DestinationId" value="@Model.Id" />
                     <div class="col-md-5">
-                        <input type="url" name="ImageUrl" class="form-control form-control-sm" placeholder="URL на нова снимка..." required />
+                        <input type="url" name="ImageUrl" class="form-control form-control-sm" placeholder="URL на самостоятелна снимка..." required />
                     </div>
                     <div class="col-md-5">
                         <input type="text" name="Caption" class="form-control form-control-sm" maxlength="100" placeholder="Описание на снимката (по избор)..." />
@@ -100,14 +146,14 @@
                 </form>
             }
 
-            @if (!Model.Photos.Any())
+            @if (!standalonePhotos.Any())
             {
-                <p class="text-muted small">Все още няма добавени допълнителни снимки в галерията за тази дестинация.</p>
+                <p class="text-muted small">Няма добавени самостоятелни снимки извън албумите.</p>
             }
             else
             {
                 <div class="row row-cols-1 row-cols-md-3 g-3">
-                    @foreach (var photo in Model.Photos.OrderByDescending(p => p.UploadedOn))
+                    @foreach (var photo in standalonePhotos)
                     {
                         <div class="col">
                             <div class="card h-100 shadow-sm border-0">
@@ -129,7 +175,6 @@
                 </div>
             }
         </div>
-
         <div class="row mt-5 border-top pt-4">
             <div class="col-md-5 mb-4">
                 <h4 class="text-success fw-bold mb-3">Оставете Вашата оценка</h4>
@@ -195,4 +240,5 @@
         </div>
     </div>
 </div>
+
 
