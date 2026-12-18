@@ -28,16 +28,38 @@ namespace DestinationVerse.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] DestinationQueryModel query)
         {
-            var destinations = await destinationService.GetAllAvailableDestinationsAsync();
-            return View(destinations);
+            if (query.CurrentPage < 1)
+            {
+                query.CurrentPage = 1;
+            }
+
+            var (destinations, totalCount) = await destinationService.GetFilteredDestinationsAsync(
+                query.SearchTerm,
+                query.RegionId,
+                query.CategoryId,
+                query.CurrentPage,
+                query.PageSize);
+
+            var regions = await regionService.GetAllRegionsAsync();
+            var categories = await destinationService.GetAllCategoriesAsync();
+            var topRecommended = await destinationService.GetTopRatedDestinationsAsync(3);
+
+            query.Destinations = destinations;
+            query.TotalCount = totalCount;
+            query.TopRecommended = topRecommended;
+            query.Regions = regions.Select(r => new RegionSelectViewModel { Id = r.Id, Name = r.Name }).ToList();
+            query.Categories = categories.Select(c => new CategorySelectViewModel { Id = c.Id, Name = c.Name }).ToList();
+
+            return View(query);
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             var regions = await regionService.GetAllRegionsAsync();
+            var categories = await destinationService.GetAllCategoriesAsync();
 
             var model = new DestinationFormModel
             {
@@ -45,6 +67,11 @@ namespace DestinationVerse.Controllers
                 {
                     Id = r.Id,
                     Name = r.Name
+                }).ToList(),
+                Categories = categories.Select(c => new CategorySelectViewModel
+                {
+                    Id = c.Id,
+                    Name = c.Name
                 }).ToList()
             };
 
@@ -58,11 +85,10 @@ namespace DestinationVerse.Controllers
             if (!ModelState.IsValid)
             {
                 var regions = await regionService.GetAllRegionsAsync();
-                model.Regions = regions.Select(r => new RegionSelectViewModel
-                {
-                    Id = r.Id,
-                    Name = r.Name
-                }).ToList();
+                var categories = await destinationService.GetAllCategoriesAsync();
+
+                model.Regions = regions.Select(r => new RegionSelectViewModel { Id = r.Id, Name = r.Name }).ToList();
+                model.Categories = categories.Select(c => new CategorySelectViewModel { Id = c.Id, Name = c.Name }).ToList();
 
                 return View(model);
             }
@@ -76,6 +102,7 @@ namespace DestinationVerse.Controllers
                 Description = model.Description,
                 CoverImageUrl = model.CoverImageUrl,
                 RegionId = model.RegionId,
+                CategoryId = model.CategoryId,
                 PublishedOn = DateTime.Now,
                 PublisherId = userId,
                 IsDeleted = false
@@ -120,6 +147,7 @@ namespace DestinationVerse.Controllers
             }
 
             var regions = await regionService.GetAllRegionsAsync();
+            var categories = await destinationService.GetAllCategoriesAsync();
 
             var model = new DestinationFormModel
             {
@@ -127,11 +155,9 @@ namespace DestinationVerse.Controllers
                 Description = destination.Description,
                 CoverImageUrl = destination.CoverImageUrl,
                 RegionId = destination.RegionId,
-                Regions = regions.Select(r => new RegionSelectViewModel
-                {
-                    Id = r.Id,
-                    Name = r.Name
-                })
+                CategoryId = destination.CategoryId,
+                Regions = regions.Select(r => new RegionSelectViewModel { Id = r.Id, Name = r.Name }).ToList(),
+                Categories = categories.Select(c => new CategorySelectViewModel { Id = c.Id, Name = c.Name }).ToList()
             };
 
             return View(model);
@@ -144,7 +170,10 @@ namespace DestinationVerse.Controllers
             if (!ModelState.IsValid)
             {
                 var regions = await regionService.GetAllRegionsAsync();
-                model.Regions = regions.Select(r => new RegionSelectViewModel { Id = r.Id, Name = r.Name });
+                var categories = await destinationService.GetAllCategoriesAsync();
+
+                model.Regions = regions.Select(r => new RegionSelectViewModel { Id = r.Id, Name = r.Name }).ToList();
+                model.Categories = categories.Select(c => new CategorySelectViewModel { Id = c.Id, Name = c.Name }).ToList();
                 return View(model);
             }
 
@@ -166,6 +195,7 @@ namespace DestinationVerse.Controllers
             destination.Description = model.Description;
             destination.CoverImageUrl = model.CoverImageUrl;
             destination.RegionId = model.RegionId;
+            destination.CategoryId = model.CategoryId;
 
             await destinationService.UpdateDestinationAsync(destination);
             TempData["SuccessMessage"] = "Дестинацията е обновена успешно.";

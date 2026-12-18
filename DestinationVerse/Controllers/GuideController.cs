@@ -24,6 +24,8 @@ namespace DestinationVerse.Controllers
                             ?? throw new InvalidOperationException("Потребителят не е намерен.");
 
             var favorites = await destinationService.GetUserFavoritesAsync(userId);
+            ViewBag.Visits = await destinationService.GetUserVisitsAsync(userId);
+
             return View(favorites);
         }
 
@@ -49,6 +51,18 @@ namespace DestinationVerse.Controllers
             await destinationService.RemoveFromFavoritesAsync(userId, id);
             TempData["SuccessMessage"] = "Дестинацията беше премахната от пътеводителя.";
             return RedirectToAction(nameof(MyGuide));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkVisited(int destinationId, string? note)
+        {
+            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                            ?? throw new InvalidOperationException("Потребителят не е намерен.");
+
+            await destinationService.MarkAsVisitedAsync(userId, destinationId, note);
+            TempData["SuccessMessage"] = "Посещението беше отбелязано във Вашия дневник!";
+            return RedirectToAction("Details", "Destination", new { id = destinationId });
         }
     }
 }

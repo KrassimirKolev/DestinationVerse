@@ -104,6 +104,70 @@ namespace DestinationVerse.Services
                 .ToListAsync();
         }
 
+        public async Task<Category?> GetCategoryByIdAsync(int id)
+        {
+            return await dbContext.Categories.FindAsync(id);
+        }
+
+        public async Task<bool> CreateCategoryAsync(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 3 || name.Trim().Length > 30)
+            {
+                return false;
+            }
+
+            string cleanedName = name.Trim();
+            bool exists = await dbContext.Categories.AnyAsync(c => c.Name == cleanedName);
+            if (exists)
+            {
+                return false;
+            }
+
+            await dbContext.Categories.AddAsync(new Category { Name = cleanedName });
+            await dbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdateCategoryAsync(int id, string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 3 || name.Trim().Length > 30)
+            {
+                return false;
+            }
+
+            var category = await dbContext.Categories.FindAsync(id);
+            if (category == null)
+            {
+                return false;
+            }
+
+            category.Name = name.Trim();
+            await dbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteCategoryAsync(int id)
+        {
+            var category = await dbContext.Categories.FindAsync(id);
+            if (category == null)
+            {
+                return false;
+            }
+
+            bool hasActiveDestinations = await dbContext.Destinations
+                .AnyAsync(d => d.CategoryId == id && !d.IsDeleted);
+
+            if (hasActiveDestinations)
+            {
+                return false;
+            }
+
+            dbContext.Categories.Remove(category);
+            await dbContext.SaveChangesAsync();
+            return true;
+        }
+
+
         public async Task AddDestinationAsync(Destination destination)
         {
             await dbContext.Destinations.AddAsync(destination);

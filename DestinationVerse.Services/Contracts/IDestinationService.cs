@@ -17,6 +17,14 @@ namespace DestinationVerse.Services.Contracts
 
         Task<IEnumerable<Category>> GetAllCategoriesAsync();
 
+        Task<Category?> GetCategoryByIdAsync(int id);
+
+        Task<bool> CreateCategoryAsync(string name);
+
+        Task<bool> UpdateCategoryAsync(int id, string name);
+
+        Task<bool> DeleteCategoryAsync(int id);
+
         Task AddDestinationAsync(Destination destination);
 
         Task<Destination?> GetDestinationByIdAsync(int id);

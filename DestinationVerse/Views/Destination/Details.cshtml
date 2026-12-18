@@ -6,6 +6,7 @@
     ViewData["Title"] = "Детайли";
     string currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
     bool isAdmin = User.IsInRole("Administrator");
+    bool canManagePhotos = Model.PublisherId == currentUserId || isAdmin;
 
     var comments = ViewBag.Comments as IEnumerable<Comment> ?? new List<Comment>();
     double avgRating = ViewBag.AverageRating is double ? (double)ViewBag.AverageRating : 0.0;
@@ -45,34 +46,88 @@
                             <span class="text-muted fs-5"><em>Все още няма оценки</em></span>
                         }
                     </div>
-                    <small class="text-muted">Общо отзиви: @comments.Count()</small>
+                    <small class="text-muted">Общо отзиви: @comments.Count() | Посетена от: @Model.Visits.Count пътешественици</small>
                 </div>
             </div>
 
             <div class="col-md-6 d-flex flex-column justify-content-between">
                 <div>
                     <h2 class="text-primary fw-bold mb-3">@Model.Title</h2>
-                    <p class="text-muted fs-5" style="white-space: pre-line; text-align: justify; max-height: 250px; overflow-y: auto;">@Model.Description</p>
+                    <p class="text-muted fs-5" style="white-space: pre-line; text-align: justify; max-height: 220px; overflow-y: auto;">@Model.Description</p>
                 </div>
                 <div class="border-top pt-3 mt-3">
-                    <p class="mb-2"><strong>Регион:</strong> <span class="badge bg-secondary fs-6">@Model.Region.Name</span></p>
+                    <p class="mb-2">
+                        <strong>Регион:</strong> <span class="badge bg-secondary fs-6">@Model.Region.Name</span>
+                        <strong class="ms-2">Категория:</strong> <span class="badge bg-info text-dark fs-6">@Model.Category.Name</span>
+                    </p>
                     <p class="mb-3 text-muted"><strong>Публикувано на:</strong> @Model.PublishedOn.ToString("dd.MM.yyyy")</p>
+
+                    <form asp-controller="Guide" asp-action="MarkVisited" method="post" class="p-2 mb-3 bg-light rounded border">
+                        <input type="hidden" name="destinationId" value="@Model.Id" />
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="note" class="form-control" maxlength="150" placeholder="Кратък спомен от посещението (по избор)..." />
+                            <button type="submit" class="btn btn-outline-success fw-bold">Отбележи като посетено</button>
+                        </div>
+                    </form>
 
                     <div class="d-flex flex-column gap-2">
                         @if (Model.PublisherId == currentUserId)
                         {
                             <a asp-controller="Destination" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning w-100 fw-bold">Редактирай дестинация</a>
                         }
-                        else
-                        {
-                            <div class="alert alert-light border text-center p-2 mb-0 small text-muted">
-                                <em>Редакция на тази публикация може да се прави само от нейния автор.</em>
-                            </div>
-                        }
                         <a asp-controller="Destination" asp-action="Index" class="btn btn-outline-secondary w-100">Назад към каталога</a>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="mt-4 border-top pt-4">
+            <h4 class="text-primary fw-bold mb-3">Фотогалерия (@Model.Photos.Count)</h4>
+
+            @if (canManagePhotos)
+            {
+                <form asp-controller="Photo" asp-action="Add" method="post" class="row g-2 mb-3 p-3 bg-light rounded border">
+                    <input type="hidden" name="DestinationId" value="@Model.Id" />
+                    <div class="col-md-5">
+                        <input type="url" name="ImageUrl" class="form-control form-control-sm" placeholder="URL на нова снимка..." required />
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" name="Caption" class="form-control form-control-sm" maxlength="100" placeholder="Описание на снимката (по избор)..." />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100">+ Добави снимка</button>
+                    </div>
+                </form>
+            }
+
+            @if (!Model.Photos.Any())
+            {
+                <p class="text-muted small">Все още няма добавени допълнителни снимки в галерията за тази дестинация.</p>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-md-3 g-3">
+                    @foreach (var photo in Model.Photos.OrderByDescending(p => p.UploadedOn))
+                    {
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-0">
+                                <img src="@photo.ImageUrl" class="card-img-top" alt="@photo.Caption" style="height: 180px; object-fit: cover;">
+                                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                                    <small class="text-muted text-truncate">@(string.IsNullOrEmpty(photo.Caption) ? photo.UploadedOn.ToString("dd.MM.yyyy") : photo.Caption)</small>
+                                    @if (canManagePhotos)
+                                    {
+                                        <form asp-controller="Photo" asp-action="Delete" method="post" onsubmit="return confirm('Изтриване на снимката?');" class="m-0">
+                                            <input type="hidden" name="id" value="@photo.Id" />
+                                            <input type="hidden" name="destinationId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">X</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
         </div>
 
         <div class="row mt-5 border-top pt-4">
@@ -140,3 +195,4 @@
         </div>
     </div>
 </div>
+
