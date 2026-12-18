@@ -14,17 +14,96 @@ namespace DestinationVerse.Services
             this.dbContext = dbContext;
         }
 
-        // Взимаме само дестинациите, които не са изтрити, заедно с техния Регион (Eager Loading)
         public async Task<IEnumerable<Destination>> GetAllAvailableDestinationsAsync()
         {
             return await dbContext.Destinations
-                .Where(d => d.IsDeleted == false)
-                .Include(d => d.Region) // Зарежда релацията с регионите за изгледа
-                .AsNoTracking() // Оптимизация за бързина при четене
+                .Where(d => !d.IsDeleted)
+                .Include(d => d.Region)
+                .Include(d => d.Category)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
-        // Записваме новата дестинация в базата данни
+        public async Task<(IEnumerable<Destination> Destinations, int TotalCount)> GetFilteredDestinationsAsync(
+            string? searchTerm,
+            int? regionId,
+            int? categoryId,
+            int page,
+            int pageSize)
+        {
+            var query = dbContext.Destinations
+                .Where(d => !d.IsDeleted)
+                .Include(d => d.Region)
+                .Include(d => d.Category)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                string term = searchTerm.Trim().ToLower();
+                query = query.Where(d =>
+                    d.Title.ToLower().Contains(term) ||
+                    d.Description.ToLower().Contains(term));
+            }
+
+            if (regionId.HasValue && regionId.Value > 0)
+            {
+                query = query.Where(d => d.RegionId == regionId.Value);
+            }
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(d => d.CategoryId == categoryId.Value);
+            }
+
+            int totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderByDescending(d => d.PublishedOn)
+                .ThenByDescending(d => d.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
+        }
+
+        public async Task<IEnumerable<Destination>> GetTopRatedDestinationsAsync(int count = 3)
+        {
+            var destinations = await dbContext.Destinations
+                .Where(d => !d.IsDeleted)
+                .Include(d => d.Region)
+                .Include(d => d.Category)
+                .AsNoTracking()
+                .ToListAsync();
+
+            var comments = await dbContext.Comments
+                .AsNoTracking()
+                .ToListAsync();
+
+            var ratingsByDestination = comments
+                .GroupBy(c => c.DestinationId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.GroupBy(c => c.AuthorId)
+                          .Select(ug => ug.OrderByDescending(c => c.CreatedOn).First().Rating)
+                          .Average()
+                );
+
+            return destinations
+                .Where(d => ratingsByDestination.ContainsKey(d.Id))
+                .OrderByDescending(d => ratingsByDestination[d.Id])
+                .Take(count)
+                .ToList();
+        }
+
+        public async Task<IEnumerable<Category>> GetAllCategoriesAsync()
+        {
+            return await dbContext.Categories
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
         public async Task AddDestinationAsync(Destination destination)
         {
             await dbContext.Destinations.AddAsync(destination);
@@ -34,8 +113,11 @@ namespace DestinationVerse.Services
         public async Task<Destination?> GetDestinationByIdAsync(int id)
         {
             return await dbContext.Destinations
-                .Include(d => d.Region) // Вземаме и региона, за да се вижда името му в детайлите
-                .FirstOrDefaultAsync(d => d.Id == id && d.IsDeleted == false);
+                .Include(d => d.Region)
+                .Include(d => d.Category)
+                .Include(d => d.Photos)
+                .Include(d => d.Visits)
+                .FirstOrDefaultAsync(d => d.Id == id && !d.IsDeleted);
         }
 
         public async Task UpdateDestinationAsync(Destination destination)
@@ -49,7 +131,7 @@ namespace DestinationVerse.Services
             var destination = await dbContext.Destinations.FindAsync(id);
             if (destination != null)
             {
-                destination.IsDeleted = true; // Скриваме я от потребителите (Soft Delete), без да я трием физически от SQL
+                destination.IsDeleted = true;
                 await dbContext.SaveChangesAsync();
             }
         }
@@ -57,24 +139,24 @@ namespace DestinationVerse.Services
         public async Task<IEnumerable<Destination>> GetUserFavoritesAsync(string userId)
         {
             return await dbContext.UsersDestinations
-                .Where(ud => ud.UserId == userId && ud.Destination.IsDeleted == false)
-                .Include(ud => ud.Destination)          // 1. Включваме дестинацията
-                    .ThenInclude(d => d.Region)       // 2. През нея зареждаме региона
-                .Select(ud => ud.Destination)           // 3. Селектираме обекта накрая
+                .Where(ud => ud.UserId == userId && !ud.Destination.IsDeleted)
+                .Include(ud => ud.Destination)
+                    .ThenInclude(d => d.Region)
+                .Include(ud => ud.Destination)
+                    .ThenInclude(d => d.Category)
+                .Select(ud => ud.Destination)
                 .AsNoTracking()
                 .ToListAsync();
         }
 
-
         public async Task AddToFavoritesAsync(string userId, int destinationId)
         {
-            // Първо проверяваме дали записът вече не съществува в базата, за да не счупим съставния ключ
             var exists = await dbContext.UsersDestinations
                 .AnyAsync(ud => ud.UserId == userId && ud.DestinationId == destinationId);
 
             if (!exists)
             {
-                var userDestination = new UserDestination()
+                var userDestination = new UserDestination
                 {
                     UserId = userId,
                     DestinationId = destinationId
@@ -97,6 +179,72 @@ namespace DestinationVerse.Services
             }
         }
 
+        public async Task AddPhotoAsync(int destinationId, string imageUrl, string? caption)
+        {
+            var photo = new DestinationPhoto
+            {
+                DestinationId = destinationId,
+                ImageUrl = imageUrl.Trim(),
+                Caption = string.IsNullOrWhiteSpace(caption) ? null : caption.Trim(),
+                UploadedOn = DateTime.Now
+            };
 
+            await dbContext.DestinationPhotos.AddAsync(photo);
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<DestinationPhoto?> GetPhotoByIdAsync(int photoId)
+        {
+            return await dbContext.DestinationPhotos.FindAsync(photoId);
+        }
+
+        public async Task DeletePhotoAsync(int photoId)
+        {
+            var photo = await dbContext.DestinationPhotos.FindAsync(photoId);
+            if (photo != null)
+            {
+                dbContext.DestinationPhotos.Remove(photo);
+                await dbContext.SaveChangesAsync();
+            }
+        }
+
+        public async Task MarkAsVisitedAsync(string userId, int destinationId, string? note)
+        {
+            var existingVisit = await dbContext.DestinationVisits
+                .FirstOrDefaultAsync(v => v.UserId == userId && v.DestinationId == destinationId);
+
+            if (existingVisit == null)
+            {
+                var visit = new DestinationVisit
+                {
+                    UserId = userId,
+                    DestinationId = destinationId,
+                    VisitedOn = DateTime.Now,
+                    Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim()
+                };
+
+                await dbContext.DestinationVisits.AddAsync(visit);
+            }
+            else
+            {
+                existingVisit.VisitedOn = DateTime.Now;
+                existingVisit.Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+            }
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<DestinationVisit>> GetUserVisitsAsync(string userId)
+        {
+            return await dbContext.DestinationVisits
+                .Where(v => v.UserId == userId && !v.Destination.IsDeleted)
+                .Include(v => v.Destination)
+                    .ThenInclude(d => d.Region)
+                .Include(v => v.Destination)
+                    .ThenInclude(d => d.Category)
+                .OrderByDescending(v => v.VisitedOn)
+                .AsNoTracking()
+                .ToListAsync();
+        }
     }
 }

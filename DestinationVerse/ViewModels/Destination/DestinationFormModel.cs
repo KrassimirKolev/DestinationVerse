@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace DestinationVerse.ViewModels.Destination
 {
@@ -19,7 +20,12 @@ namespace DestinationVerse.ViewModels.Destination
         [Display(Name = "Регион")]
         public int RegionId { get; set; }
 
-        // Падащото меню ще се пълни през този списък, за да може потребителят да избира регион
+        [Required(ErrorMessage = "Категорията е задължителна.")]
+        [Display(Name = "Категория")]
+        public int CategoryId { get; set; }
+
         public IEnumerable<RegionSelectViewModel> Regions { get; set; } = new List<RegionSelectViewModel>();
+
+        public IEnumerable<CategorySelectViewModel> Categories { get; set; } = new List<CategorySelectViewModel>();
     }
 }
