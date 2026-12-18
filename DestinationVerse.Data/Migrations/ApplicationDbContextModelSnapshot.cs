@@ -22,6 +22,36 @@ namespace DestinationVerse.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DestinationVerse.Data.Entities.Album", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("DestinationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinationId");
+
+                    b.ToTable("Albums");
+                });
+
             modelBuilder.Entity("DestinationVerse.Data.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -149,7 +179,7 @@ namespace DestinationVerse.Data.Migrations
                         {
                             Id = 1,
                             CategoryId = 2,
-                            CoverImageUrl = "https://wikimedia.org",
+                            CoverImageUrl = "https://upload.wikimedia.org/wikipedia/commons/e/e7/Pogled_kum_ezerata_ot_biloto.JPG",
                             Description = "Група езера с ледников произход, разположени в Северозападна Рила. Най-посещаваната езерна група в България, включваща Сълзата, Окото, Бъбрека, Близнака, Трилистника, Рибното и Долното езеро.",
                             IsDeleted = false,
                             PublishedOn = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -161,7 +191,7 @@ namespace DestinationVerse.Data.Migrations
                         {
                             Id = 2,
                             CategoryId = 1,
-                            CoverImageUrl = "https://wikimedia.org",
+                            CoverImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Vihren%2C_Pirin_National_Park_01.JPG/1920px-Vihren%2C_Pirin_National_Park_01.JPG",
                             Description = "Най-високият връх на Пирин планина със своите 2914 метра. Разположен е в северния дял на планината и предлага спиращи дъха панорамни гледки към мраморните била и дълбоките циркуси наоколо.",
                             IsDeleted = false,
                             PublishedOn = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -173,7 +203,7 @@ namespace DestinationVerse.Data.Migrations
                         {
                             Id = 3,
                             CategoryId = 3,
-                            CoverImageUrl = "https://wikimedia.org",
+                            CoverImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Devil%27s_Throat_Cave_01.jpg/250px-Devil%27s_Throat_Cave_01.jpg",
                             Description = "Мистична пещера в Родопите, разположена в Триградското ждрело. Известна е с огромната си зала и подземния водопад, който според легендите е пътят, по който Орфей слиза в Подземното царство.",
                             IsDeleted = false,
                             PublishedOn = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -191,6 +221,9 @@ namespace DestinationVerse.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AlbumId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Caption")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -207,6 +240,8 @@ namespace DestinationVerse.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AlbumId");
 
                     b.HasIndex("DestinationId");
 
@@ -531,6 +566,17 @@ namespace DestinationVerse.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DestinationVerse.Data.Entities.Album", b =>
+                {
+                    b.HasOne("DestinationVerse.Data.Entities.Destination", "Destination")
+                        .WithMany("Albums")
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Destination");
+                });
+
             modelBuilder.Entity("DestinationVerse.Data.Entities.Comment", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Author")
@@ -579,11 +625,18 @@ namespace DestinationVerse.Data.Migrations
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.DestinationPhoto", b =>
                 {
+                    b.HasOne("DestinationVerse.Data.Entities.Album", "Album")
+                        .WithMany("Photos")
+                        .HasForeignKey("AlbumId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("DestinationVerse.Data.Entities.Destination", "Destination")
                         .WithMany("Photos")
                         .HasForeignKey("DestinationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Album");
 
                     b.Navigation("Destination");
                 });
@@ -677,6 +730,11 @@ namespace DestinationVerse.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DestinationVerse.Data.Entities.Album", b =>
+                {
+                    b.Navigation("Photos");
+                });
+
             modelBuilder.Entity("DestinationVerse.Data.Entities.Category", b =>
                 {
                     b.Navigation("Destinations");
@@ -684,6 +742,8 @@ namespace DestinationVerse.Data.Migrations
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.Destination", b =>
                 {
+                    b.Navigation("Albums");
+
                     b.Navigation("Photos");
 
                     b.Navigation("UsersDestinations");

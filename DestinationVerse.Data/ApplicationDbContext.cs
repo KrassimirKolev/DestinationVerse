@@ -20,6 +20,8 @@ namespace DestinationVerse.Data
         public DbSet<Category> Categories { get; set; } = null!;
         public DbSet<DestinationPhoto> DestinationPhotos { get; set; } = null!;
         public DbSet<DestinationVisit> DestinationVisits { get; set; } = null!;
+        public DbSet<Album> Albums { get; set; } = null!;
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -60,6 +62,19 @@ namespace DestinationVerse.Data
                    .WithMany(d => d.Photos)
                    .HasForeignKey(p => p.DestinationId)
                    .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Album>()
+                   .HasOne(a => a.Destination)
+                   .WithMany(d => d.Albums)
+                   .HasForeignKey(a => a.DestinationId)
+                   .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<DestinationPhoto>()
+                .HasOne(p => p.Album)
+                .WithMany(a => a.Photos)
+                .HasForeignKey(p => p.AlbumId)
+                .OnDelete(DeleteBehavior.NoAction);
+
 
             builder.Entity<DestinationVisit>()
                    .HasKey(dv => new { dv.UserId, dv.DestinationId });
@@ -103,7 +118,7 @@ namespace DestinationVerse.Data
                     Id = 1,
                     Title = "Седемте рилски езера",
                     Description = "Група езера с ледников произход, разположени в Северозападна Рила. Най-посещаваната езерна група в България, включваща Сълзата, Окото, Бъбрека, Близнака, Трилистника, Рибното и Долното езеро.",
-                    CoverImageUrl = "https://wikimedia.org",
+                    CoverImageUrl = "https://upload.wikimedia.org/wikipedia/commons/e/e7/Pogled_kum_ezerata_ot_biloto.JPG",
                     RegionId = 1,
                     CategoryId = 2,
                     PublisherId = adminUserId,
@@ -115,7 +130,7 @@ namespace DestinationVerse.Data
                     Id = 2,
                     Title = "Връх Вихрен",
                     Description = "Най-високият връх на Пирин планина със своите 2914 метра. Разположен е в северния дял на планината и предлага спиращи дъха панорамни гледки към мраморните била и дълбоките циркуси наоколо.",
-                    CoverImageUrl = "https://wikimedia.org",
+                    CoverImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Vihren%2C_Pirin_National_Park_01.JPG/1920px-Vihren%2C_Pirin_National_Park_01.JPG",
                     RegionId = 2,
                     CategoryId = 1,
                     PublisherId = adminUserId,
@@ -127,7 +142,7 @@ namespace DestinationVerse.Data
                     Id = 3,
                     Title = "Дяволското гърло",
                     Description = "Мистична пещера в Родопите, разположена в Триградското ждрело. Известна е с огромната си зала и подземния водопад, който според легендите е пътят, по който Орфей слиза в Подземното царство.",
-                    CoverImageUrl = "https://wikimedia.org",
+                    CoverImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Devil%27s_Throat_Cave_01.jpg/250px-Devil%27s_Throat_Cave_01.jpg",
                     RegionId = 3,
                     CategoryId = 3,
                     PublisherId = adminUserId,

@@ -24,6 +24,12 @@ namespace DestinationVerse.Data.Entities
 
         [ForeignKey(nameof(DestinationId))]
         public Destination Destination { get; set; } = null!;
+
+        public int? AlbumId { get; set; }
+
+        [ForeignKey(nameof(AlbumId))]
+        public Album? Album { get; set; }
+
     }
 }
 

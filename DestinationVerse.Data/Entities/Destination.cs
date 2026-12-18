@@ -49,6 +49,9 @@ namespace DestinationVerse.Data.Entities
 
         public ICollection<DestinationVisit> Visits { get; set; } = new HashSet<DestinationVisit>();
 
+        public ICollection<Album> Albums { get; set; } = new HashSet<Album>();
+
+
 
     }
 }
