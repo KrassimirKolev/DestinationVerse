@@ -180,6 +180,8 @@ namespace DestinationVerse.Services
                 .Include(d => d.Region)
                 .Include(d => d.Category)
                 .Include(d => d.Photos)
+                .Include(d => d.Albums)
+                    .ThenInclude(a => a.Photos)
                 .Include(d => d.Visits)
                 .FirstOrDefaultAsync(d => d.Id == id && !d.IsDeleted);
         }
@@ -310,5 +312,72 @@ namespace DestinationVerse.Services
                 .AsNoTracking()
                 .ToListAsync();
         }
+
+        public async Task<Album?> GetAlbumByIdAsync(int albumId)
+        {
+            return await dbContext.Albums
+                .Include(a => a.Destination)
+                .Include(a => a.Photos)
+                .FirstOrDefaultAsync(a => a.Id == albumId);
+        }
+
+        public async Task<int> CreateAlbumAsync(int destinationId, string title, string? description)
+        {
+            var album = new Album
+            {
+                DestinationId = destinationId,
+                Title = title.Trim(),
+                Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+                CreatedOn = DateTime.Now
+            };
+
+            await dbContext.Albums.AddAsync(album);
+            await dbContext.SaveChangesAsync();
+            return album.Id;
+        }
+
+        public async Task AddPhotosToAlbumAsync(int albumId, int destinationId, IEnumerable<string> imageUrls)
+        {
+            var validUrls = imageUrls
+                .Where(u => !string.IsNullOrWhiteSpace(u))
+                .Select(u => u.Trim())
+                .Distinct()
+                .ToList();
+
+            foreach (var url in validUrls)
+            {
+                await dbContext.DestinationPhotos.AddAsync(new DestinationPhoto
+                {
+                    DestinationId = destinationId,
+                    AlbumId = albumId,
+                    ImageUrl = url,
+                    UploadedOn = DateTime.Now
+                });
+            }
+
+            if (validUrls.Any())
+            {
+                await dbContext.SaveChangesAsync();
+            }
+        }
+
+        public async Task DeleteAlbumAsync(int albumId)
+        {
+            var album = await dbContext.Albums
+                .Include(a => a.Photos)
+                .FirstOrDefaultAsync(a => a.Id == albumId);
+
+            if (album != null)
+            {
+                if (album.Photos.Any())
+                {
+                    dbContext.DestinationPhotos.RemoveRange(album.Photos);
+                }
+
+                dbContext.Albums.Remove(album);
+                await dbContext.SaveChangesAsync();
+            }
+        }
+
     }
 }

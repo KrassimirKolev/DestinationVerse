@@ -48,5 +48,13 @@ namespace DestinationVerse.Services.Contracts
         Task MarkAsVisitedAsync(string userId, int destinationId, string? note);
 
         Task<IEnumerable<DestinationVisit>> GetUserVisitsAsync(string userId);
+
+        Task<Album?> GetAlbumByIdAsync(int albumId);
+
+        Task<int> CreateAlbumAsync(int destinationId, string title, string? description);
+
+        Task AddPhotosToAlbumAsync(int albumId, int destinationId, IEnumerable<string> imageUrls);
+
+        Task DeleteAlbumAsync(int albumId);
     }
 }
