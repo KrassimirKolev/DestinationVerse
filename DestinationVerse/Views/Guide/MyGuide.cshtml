@@ -3,16 +3,21 @@
 
 @{
     ViewData["Title"] = "Моят Пътеводител";
+    var visits = ViewBag.Visits as IEnumerable<DestinationVisit> ?? new List<DestinationVisit>();
 }
 
-<h2 class="mb-4 text-success border-bottom pb-2">@ViewData["Title"]</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-success fw-bold">@ViewData["Title"]</h2>
+    <a asp-controller="Destination" asp-action="Index" class="btn btn-outline-primary">Разгледай още дестинации</a>
+</div>
 
-<div class="row row-cols-1 row-cols-md-3 g-4">
+<h4 class="text-primary fw-bold mb-3">Запазени любими дестинации (@Model.Count())</h4>
+
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
     @if (!Model.Any())
     {
-        <div class="col-12 text-center my-5">
-            <p class="text-muted fs-4">Вашият пътеводител все още е празен. Добавете дестинации от каталога!</p>
-            <a asp-controller="Destination" asp-action="Index" class="btn btn-primary mt-2">Разгледай дестинации</a>
+        <div class="col-12">
+            <p class="text-muted">Все още нямате запазени любими дестинации в личния пътеводител.</p>
         </div>
     }
     else
@@ -20,30 +25,69 @@
         @foreach (var destination in Model)
         {
             <div class="col">
-                <div class="card h-100 shadow-sm border-0">
+                <div class="card h-100 shadow-sm border-success">
                     @if (!string.IsNullOrEmpty(destination.CoverImageUrl))
                     {
-                        <img src="@destination.CoverImageUrl" class="card-img-top" alt="@destination.Title" style="height: 220px; object-fit: cover;">
+                        <img src="@destination.CoverImageUrl" class="card-img-top" alt="@destination.Title" style="height: 200px; object-fit: cover;">
                     }
                     else
                     {
-                        <div class="bg-light text-center py-5 border-bottom" style="height: 220px;">
+                        <div class="bg-light text-center py-5 border-bottom" style="height: 200px;">
                             <span class="text-muted fs-4">Няма снимка</span>
                         </div>
                     }
                     <div class="card-body">
                         <h5 class="card-title text-success fw-bold">@destination.Title</h5>
-                        <p class="card-text text-muted text-truncate">@destination.Description</p>
-                        <span class="badge bg-secondary mb-2">@destination.Region.Name</span>
+                        <p class="card-text text-muted text-truncate" style="max-height: 50px;">@destination.Description</p>
+                        <span class="badge bg-secondary">@destination.Region.Name</span>
                     </div>
-                    <div class="card-footer bg-transparent border-0 d-flex gap-2 pb-3">
+                    <div class="card-footer bg-transparent border-0 pb-3 d-flex gap-2">
                         <a asp-controller="Destination" asp-action="Details" asp-route-id="@destination.Id" class="btn btn-outline-info btn-sm w-100">Детайли</a>
-                        <form asp-controller="Guide" asp-action="RemoveFromGuide" asp-route-id="@destination.Id" method="post" class="w-100">
+                        <form asp-controller="Guide" asp-action="RemoveFromGuide" asp-route-id="@destination.Id" method="post" onsubmit="return confirm('Премахване от пътеводителя?');" class="w-100">
                             <button type="submit" class="btn btn-outline-danger btn-sm w-100">Премахни</button>
                         </form>
                     </div>
                 </div>
             </div>
         }
+    }
+</div>
+
+<div class="border-top pt-4">
+    <h4 class="text-dark fw-bold mb-3">Дневник на посетените обекти (@visits.Count())</h4>
+
+    @if (!visits.Any())
+    {
+        <p class="text-muted">Все още нямате отбелязани реално посетени дестинации.</p>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded border bg-white">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Дестинация</th>
+                        <th>Регион</th>
+                        <th>Дата на посещение</th>
+                        <th>Лична бележка / спомен</th>
+                        <th class="text-end">Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var visit in visits)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@visit.Destination.Title</td>
+                            <td><span class="badge bg-secondary">@visit.Destination.Region.Name</span></td>
+                            <td>@visit.VisitedOn.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="text-muted">@(string.IsNullOrWhiteSpace(visit.Note) ? "—" : visit.Note)</td>
+                            <td class="text-end">
+                                <a asp-controller="Destination" asp-action="Details" asp-route-id="@visit.DestinationId" class="btn btn-sm btn-outline-primary">Отвори</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     }
 </div>
