@@ -50,6 +50,24 @@ namespace DestinationVerse.Data.Migrations
                     b.HasIndex("DestinationId");
 
                     b.ToTable("Albums");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedOn = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Панорамни кадри от циркуса на Седемте рилски езера.",
+                            DestinationId = 1,
+                            Title = "Ледниковите езера отвисоко"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedOn = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Изкачване към връх Вихрен и гледки към Казаните.",
+                            DestinationId = 2,
+                            Title = "Мраморното било на Пирин"
+                        });
                 });
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.Category", b =>
@@ -125,6 +143,35 @@ namespace DestinationVerse.Data.Migrations
                     b.HasIndex("DestinationId");
 
                     b.ToTable("Comments");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AuthorId = "admin-user-static-id-001",
+                            CreatedOn = new DateTime(2026, 12, 18, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DestinationId = 1,
+                            Rating = 5,
+                            Text = "Невероятна панорама към всичките седем езера! Препоръчвам ранно тръгване сутрин."
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AuthorId = "admin-user-static-id-001",
+                            CreatedOn = new DateTime(2026, 12, 18, 10, 15, 0, 0, DateTimeKind.Unspecified),
+                            DestinationId = 2,
+                            Rating = 5,
+                            Text = "Впечатляващ връх с кристална видимост към целия Пирин. Изисква добра планинска екипировка."
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AuthorId = "admin-user-static-id-001",
+                            CreatedOn = new DateTime(2026, 12, 18, 10, 30, 0, 0, DateTimeKind.Unspecified),
+                            DestinationId = 3,
+                            Rating = 4,
+                            Text = "Уникално подземно изживяване и внушителен водопад в Триградското ждрело."
+                        });
                 });
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.Destination", b =>
@@ -246,6 +293,34 @@ namespace DestinationVerse.Data.Migrations
                     b.HasIndex("DestinationId");
 
                     b.ToTable("DestinationPhotos");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 101,
+                            AlbumId = 1,
+                            Caption = "Поглед от билото към езерата",
+                            DestinationId = 1,
+                            ImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Pogled_kum_ezerata_ot_biloto.JPG",
+                            UploadedOn = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 102,
+                            AlbumId = 2,
+                            Caption = "Северната стена на Вихрен",
+                            DestinationId = 2,
+                            ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpDtKBo2xUb7n8PJjoX-Hre4Mc0RzQkXXPQi6YJBud_h9KhgdGyCeovEKo&s=10",
+                            UploadedOn = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 103,
+                            Caption = "Входът на пещера Дяволското гърло",
+                            DestinationId = 3,
+                            ImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Devil%27s_Throat_Cave_01.jpg/250px-Devil%27s_Throat_Cave_01.jpg",
+                            UploadedOn = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        });
                 });
 
             modelBuilder.Entity("DestinationVerse.Data.Entities.DestinationVisit", b =>

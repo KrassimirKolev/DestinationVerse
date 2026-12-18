@@ -162,6 +162,86 @@ namespace DestinationVerse.Data
                 .WithMany()
                 .HasForeignKey(c => c.AuthorId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Album>().HasData(
+                new Album
+                {
+                    Id = 1,
+                    Title = "Ледниковите езера отвисоко",
+                    Description = "Панорамни кадри от циркуса на Седемте рилски езера.",
+                    CreatedOn = new DateTime(2026, 12, 18),
+                    DestinationId = 1
+                },
+                new Album
+                {
+                    Id = 2,
+                    Title = "Мраморното било на Пирин",
+                    Description = "Изкачване към връх Вихрен и гледки към Казаните.",
+                    CreatedOn = new DateTime(2026, 12, 18),
+                    DestinationId = 2
+                }
+            );
+
+            builder.Entity<DestinationPhoto>().HasData(
+                new DestinationPhoto
+                {
+                    Id = 101,
+                    ImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Pogled_kum_ezerata_ot_biloto.JPG",
+                    Caption = "Поглед от билото към езерата",
+                    UploadedOn = new DateTime(2026, 12, 18),
+                    DestinationId = 1,
+                    AlbumId = 1
+                },
+                new DestinationPhoto
+                {
+                    Id = 102,
+                    ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpDtKBo2xUb7n8PJjoX-Hre4Mc0RzQkXXPQi6YJBud_h9KhgdGyCeovEKo&s=10",
+                    Caption = "Северната стена на Вихрен",
+                    UploadedOn = new DateTime(2026, 12, 18),
+                    DestinationId = 2,
+                    AlbumId = 2
+                },
+                new DestinationPhoto
+                {
+                    Id = 103,
+                    ImageUrl = "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Devil%27s_Throat_Cave_01.jpg/250px-Devil%27s_Throat_Cave_01.jpg",
+                    Caption = "Входът на пещера Дяволското гърло",
+                    UploadedOn = new DateTime(2026, 12, 18),
+                    DestinationId = 3,
+                    AlbumId = null
+                }
+            );
+
+            builder.Entity<Comment>().HasData(
+                new Comment
+                {
+                    Id = 1,
+                    Text = "Невероятна панорама към всичките седем езера! Препоръчвам ранно тръгване сутрин.",
+                    Rating = 5,
+                    CreatedOn = new DateTime(2026, 12, 18, 10, 0, 0),
+                    DestinationId = 1,
+                    AuthorId = adminUserId
+                },
+                new Comment
+                {
+                    Id = 2,
+                    Text = "Впечатляващ връх с кристална видимост към целия Пирин. Изисква добра планинска екипировка.",
+                    Rating = 5,
+                    CreatedOn = new DateTime(2026, 12, 18, 10, 15, 0),
+                    DestinationId = 2,
+                    AuthorId = adminUserId
+                },
+                new Comment
+                {
+                    Id = 3,
+                    Text = "Уникално подземно изживяване и внушителен водопад в Триградското ждрело.",
+                    Rating = 4,
+                    CreatedOn = new DateTime(2026, 12, 18, 10, 30, 0),
+                    DestinationId = 3,
+                    AuthorId = adminUserId
+                }
+            );
+
         }
     }
 }
