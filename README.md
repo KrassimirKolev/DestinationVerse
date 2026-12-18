@@ -22,7 +22,7 @@
 ## Архитектура и База данни
 
 Проектът е разделен на четири самостоятелни проекта:
-* **`DestinationVerse.Data`** – Entity Framework Core контекст (`ApplicationDbContext`), миграции и 7 Entity модела:
+* **`DestinationVerse.Data`** – Entity Framework Core контекст (`ApplicationDbContext`), миграции и 8 Entity модела:
   1. `Region` – географски региони в страната.
   2. `Category` – тематични категории на туристическите обекти.
   3. `Destination` – основен модел за туристическа дестинация (с връзки към `Region`, `Category` и `IdentityUser`).
@@ -30,9 +30,10 @@
   5. `Comment` – потребителски отзиви и оценки (1–5) към дестинациите.
   6. `DestinationPhoto` – допълнителни изображения в галерията на всяка дестинация.
   7. `DestinationVisit` – дневник на посетените от потребителите дестинации (композитен ключ `UserId` + `DestinationId`).
+  8. `Album` – тематични фотоалбуми към дестинациите, поддържащи групово добавяне на снимки.
 * **`DestinationVerse.Services`** – бизнес логика, капсулирана в интерфейси и услуги (`IDestinationService`, `IRegionService`, `ICommentService`).
-* **`DestinationVerse`** – ASP.NET Core MVC уеб слой с 7 контролера (`HomeController`, `DestinationController`, `RegionController`, `CategoryController`, `CommentController`, `GuideController`, `PhotoController`), `Admin` Area, ViewModels и Razor изгледи.
-* **`DestinationVerse.Tests`** – NUnit тестов проект (29 Unit теста с `EF Core InMemory`), покриващ бизнес логиката на услугите.
+* **`DestinationVerse`** – ASP.NET Core MVC уеб слой с 8 контролера (`HomeController`, `DestinationController`, `RegionController`, `CategoryController`, `CommentController`, `GuideController`, `PhotoController`,`AlbumController`), `Admin` Area, ViewModels и Razor изгледи.
+* **`DestinationVerse.Tests`** – NUnit тестов проект (30 Unit теста с `EF Core InMemory`), покриващ бизнес логиката на услугите.
 
 ---
 
@@ -72,3 +73,14 @@
 
 * **Email:** `admin@destinationverse.com`
 * **Парола:** `123`
+
+---
+
+## Проектна документация (Docs)
+
+В папка `Docs/` са приложени пълните проектни спецификации:
+* `Docs/01_Business_Specification.md` – Бизнес спецификация
+* `Docs/02_Functional_Specification.md` – Функционална спецификация
+* `Docs/03_Technical_Functional_Specification.md` – Техническа функционална спецификация (TFS)
+* `Docs/04_RDARR_Architecture_Risk_Review.md` – Оценка на архитектурните решения и рисковете (RDARR)
+
