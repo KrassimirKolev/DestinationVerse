@@ -12,7 +12,6 @@ namespace DestinationVerse
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Connection String
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException(
                     "Connection string 'DefaultConnection' not found.");
@@ -22,7 +21,6 @@ namespace DestinationVerse
 
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-            // Identity
             builder.Services
                 .AddDefaultIdentity<IdentityUser>(options =>
                 {
@@ -37,7 +35,6 @@ namespace DestinationVerse
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
-            // Business Services
             builder.Services.AddScoped<IRegionService, RegionService>();
             builder.Services.AddScoped<IDestinationService, DestinationService>();
             builder.Services.AddScoped<ICommentService, CommentService>();
@@ -46,7 +43,6 @@ namespace DestinationVerse
 
             var app = builder.Build();
 
-            // Configure HTTP Request Pipeline
             if (app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
@@ -57,6 +53,8 @@ namespace DestinationVerse
                 app.UseHsts();
             }
 
+            app.UseStatusCodePagesWithReExecute("/Home/Error/{0}");
+
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
@@ -64,6 +62,10 @@ namespace DestinationVerse
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
             app.MapControllerRoute(
                 name: "default",

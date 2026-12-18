@@ -1,0 +1,71 @@
+﻿@using DestinationVerse.Data.Entities
+@model IEnumerable<Destination>
+
+@{
+    ViewData["Title"] = "Административен панел";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4 border-bottom pb-2 d-flex justify-content-between align-items-center">
+    <h2 class="text-danger fw-bold">@ViewData["Title"]</h2>
+    <div class="d-flex gap-2">
+        <a asp-area="" asp-controller="Category" asp-action="Index" class="btn btn-outline-primary btn-sm">Управление на категории</a>
+        <a asp-area="" asp-controller="Destination" asp-action="Create" class="btn btn-outline-secondary btn-sm">Управление на региони</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-md-4">
+        <div class="card border-primary shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Активни дестинации</h6>
+                <h2 class="fw-bold text-primary">@ViewBag.DestinationsCount</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Географски региони</h6>
+                <h2 class="fw-bold text-success">@ViewBag.RegionsCount</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-info shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Категории обекти</h6>
+                <h2 class="fw-bold text-info">@ViewBag.CategoriesCount</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Всички активни дестинации в системата</h4>
+<div class="table-responsive shadow-sm bg-white rounded border">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Заглавие</th>
+                <th>Регион</th>
+                <th>Категория</th>
+                <th>Публикувано на</th>
+                <th class="text-end">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-bold">@item.Title</td>
+                    <td>@item.Region.Name</td>
+                    <td>@item.Category.Name</td>
+                    <td>@item.PublishedOn.ToString("dd.MM.yyyy")</td>
+                    <td class="text-end">
+                        <a asp-area="" asp-controller="Destination" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Преглед</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,4 +1,5 @@
 using DestinationVerse.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -15,20 +16,29 @@ namespace DestinationVerse.Controllers
 
         public IActionResult Index()
         {
-            
             if (User.Identity?.IsAuthenticated == true)
             {
                 return RedirectToAction("Index", "Destination");
             }
 
-            
             return View();
         }
-
 
         public IActionResult Privacy()
         {
             return View();
+        }
+
+        [AllowAnonymous]
+        [Route("Home/Error/{statusCode}")]
+        public IActionResult StatusCodeError(int statusCode)
+        {
+            if (statusCode == 404)
+            {
+                return View("Error404");
+            }
+
+            return View("Error500");
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
