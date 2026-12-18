@@ -149,7 +149,7 @@ namespace DestinationVerse.Data.Migrations
                         {
                             Id = 1,
                             CategoryId = 2,
-                            CoverImageUrl = "https://unsplash.com",
+                            CoverImageUrl = "https://wikimedia.org",
                             Description = "Група езера с ледников произход, разположени в Северозападна Рила. Най-посещаваната езерна група в България, включваща Сълзата, Окото, Бъбрека, Близнака, Трилистника, Рибното и Долното езеро.",
                             IsDeleted = false,
                             PublishedOn = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -161,7 +161,7 @@ namespace DestinationVerse.Data.Migrations
                         {
                             Id = 2,
                             CategoryId = 1,
-                            CoverImageUrl = "https://unsplash.com",
+                            CoverImageUrl = "https://wikimedia.org",
                             Description = "Най-високият връх на Пирин планина със своите 2914 метра. Разположен е в северния дял на планината и предлага спиращи дъха панорамни гледки към мраморните била и дълбоките циркуси наоколо.",
                             IsDeleted = false,
                             PublishedOn = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -173,7 +173,7 @@ namespace DestinationVerse.Data.Migrations
                         {
                             Id = 3,
                             CategoryId = 3,
-                            CoverImageUrl = "https://unsplash.com",
+                            CoverImageUrl = "https://wikimedia.org",
                             Description = "Мистична пещера в Родопите, разположена в Триградското ждрело. Известна е с огромната си зала и подземния водопад, който според легендите е пътят, по който Орфей слиза в Подземното царство.",
                             IsDeleted = false,
                             PublishedOn = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
