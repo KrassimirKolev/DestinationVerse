@@ -1,6 +1,6 @@
-﻿@using DestinationVerse.Data.Entities
+﻿@using DestinationVerse.ViewModels.Destination
 @using System.Security.Claims
-@model IEnumerable<Destination>
+@model DestinationQueryModel
 
 @{
     ViewData["Title"] = "Всички Дестинации";
@@ -12,16 +12,67 @@
     <a asp-controller="Destination" asp-action="Create" class="btn btn-primary">+ Добави Дестинация</a>
 </div>
 
+@if (Model.TopRecommended.Any())
+{
+    <div class="mb-5 p-3 bg-light rounded border border-warning shadow-sm">
+        <h5 class="fw-bold text-dark mb-3">Топ препоръчани дестинации според оценките на потребителите</h5>
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var top in Model.TopRecommended)
+            {
+                <div class="col">
+                    <div class="card h-100 border-warning shadow-sm">
+                        <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold text-primary mb-0">@top.Title</h6>
+                                <small class="text-muted">@top.Region.Name | @top.Category.Name</small>
+                            </div>
+                            <a asp-controller="Destination" asp-action="Details" asp-route-id="@top.Id" class="btn btn-sm btn-outline-warning text-dark fw-bold">Виж</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<form method="get" asp-controller="Destination" asp-action="Index" class="row g-2 mb-4 p-3 bg-white rounded border shadow-sm">
+    <div class="col-md-4">
+        <input type="text" name="SearchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Търсене по заглавие или описание..." />
+    </div>
+    <div class="col-md-3">
+        <select name="RegionId" class="form-select">
+            <option value="">-- Всички региони --</option>
+            @foreach (var region in Model.Regions)
+            {
+                <option value="@region.Id" selected="@(Model.RegionId == region.Id)">@region.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="CategoryId" class="form-select">
+            <option value="">-- Всички категории --</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-primary w-100">Търси</button>
+        <a asp-controller="Destination" asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+
 <div class="row row-cols-1 row-cols-md-3 g-4">
-    @if (!Model.Any())
+    @if (!Model.Destinations.Any())
     {
         <div class="col-12 text-center my-5">
-            <p class="text-muted fs-4">Все още няма добавени дестинации в системата.</p>
+            <p class="text-muted fs-4">Няма намерени дестинации по зададените критерии.</p>
         </div>
     }
     else
     {
-        @foreach (var destination in Model)
+        @foreach (var destination in Model.Destinations)
         {
             <div class="col">
                 <div class="card h-100 shadow-sm border-0 position-relative">
@@ -43,8 +94,11 @@
                     <div class="card-body">
                         <h5 class="card-title text-primary fw-bold">@destination.Title</h5>
                         <p class="card-text text-muted text-truncate" style="max-height: 50px;">@destination.Description</p>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-secondary">@destination.Region.Name</span>
+                        <div class="d-flex flex-wrap gap-1 justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="badge bg-secondary">@destination.Region.Name</span>
+                                <span class="badge bg-info text-dark">@destination.Category.Name</span>
+                            </div>
                             <small class="text-muted">@destination.PublishedOn.ToString("dd.MM.yyyy")</small>
                         </div>
                     </div>
@@ -74,3 +128,23 @@
         }
     }
 </div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-controller="Destination"
+                       asp-action="Index"
+                       asp-route-CurrentPage="@i"
+                       asp-route-SearchTerm="@Model.SearchTerm"
+                       asp-route-RegionId="@Model.RegionId"
+                       asp-route-CategoryId="@Model.CategoryId">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
