@@ -238,5 +238,31 @@ namespace DestinationVerse.Tests
             bool deleteUnusedCategory = await destinationService.DeleteCategoryAsync(createdCat.Id);
             Assert.That(deleteUnusedCategory, Is.True);
         }
+
+        [Test]
+        public async Task Albums_CreateAddPhotosGetAndDelete_ShouldManageAlbumAndItsPhotos()
+        {
+            await SeedBasicDataAsync();
+
+            int albumId = await destinationService.CreateAlbumAsync(1, "  Зимни кадри  ", "  Снимки от зимата  ");
+            Assert.That(albumId, Is.GreaterThan(0));
+
+            await destinationService.AddPhotosToAlbumAsync(albumId, 1, new[]
+            {
+                "https://example.com",
+                "https://example.com",
+                "https://unsplash.com"
+            });
+
+            var album = await destinationService.GetAlbumByIdAsync(albumId);
+            Assert.That(album, Is.Not.Null);
+            Assert.That(album!.Title, Is.EqualTo("Зимни кадри"));
+            Assert.That(album.Photos.Count, Is.EqualTo(2));
+
+            await destinationService.DeleteAlbumAsync(albumId);
+            Assert.That(await destinationService.GetAlbumByIdAsync(albumId), Is.Null);
+            Assert.That(await dbContext.DestinationPhotos.CountAsync(), Is.EqualTo(0));
+        }
+
     }
 }
